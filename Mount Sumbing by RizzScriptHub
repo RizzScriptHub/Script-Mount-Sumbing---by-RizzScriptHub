@@ -1,0 +1,152 @@
+--[[ 
+    RizzScript Hub - UI BloodMoon
+    Map: Mount Sumbing
+--]]
+
+local Library = {}
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+
+-- Database Koordinat
+local coords = {
+    Vector3.new(-334.580, 5.167, 33.887),   -- CP 1
+    Vector3.new(-224.596, 441.160, 2142.396), -- CP 2
+    Vector3.new(-426.726, 849.161, 3205.295), -- CP 3
+    Vector3.new(41.537, 1269.160, 4043.316),  -- CP 4
+    Vector3.new(-1141.829, 1553.160, 4899.747), -- CP 5
+    Vector3.new(-940.391, 1926.413, 5405.724)  -- CP 6
+}
+
+-- Main UI Setup
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local Container = Instance.new("ScrollingFrame")
+local UIListLayout = Instance.new("UIListLayout")
+local CloseBtn = Instance.new("TextButton")
+local MinBtn = Instance.new("TextButton")
+
+ScreenGui.Name = "RizzScriptHub"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- Frame Utama (BloodMoon Style)
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 0, 0)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(150, 0, 0)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -100)
+MainFrame.Size = UDim2.new(0, 300, 0, 350)
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+MainFrame.BackgroundTransparency = 1 -- Untuk animasi awal
+
+-- Title
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+Title.Text = "RIZZSCRIPT HUB - BLOODMOON"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 14
+Title.Font = Enum.Font.GothamBold
+
+-- Animasi Execute
+TweenService:Create(MainFrame, TweenInfo.new(0.8), {BackgroundTransparency = 0.1}):Play()
+
+-- Fungsi TP
+local function teleport(pos)
+    local player = game.Players.LocalPlayer
+    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+        player.Character.HumanoidRootPart.CFrame = CFrame.new(pos)
+    end
+end
+
+-- UI Component Builder
+local function createButton(name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Parent = Container
+    btn.Size = UDim2.new(0.9, 0, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    btn.TextColor3 = Color3.fromRGB(255, 50, 50)
+    btn.Text = name
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 14
+    
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- Container Setup
+Container.Parent = MainFrame
+Container.Position = UDim2.new(0, 10, 0, 50)
+Container.Size = UDim2.new(1, -20, 1, -60)
+Container.BackgroundTransparency = 1
+Container.CanvasSize = UDim2.new(0, 0, 1.5, 0)
+UIListLayout.Parent = Container
+UIListLayout.Padding = UDim.new(0, 5)
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+-- Fitur Auto TP
+local isAutoTP = false
+createButton("AUTO TELEPORT (DELAY 3S)", function()
+    isAutoTP = not isAutoTP
+    if isAutoTP then
+        print("Auto TP Started")
+        spawn(function()
+            while isAutoTP do
+                for i, pos in ipairs(coords) do
+                    if not isAutoTP then break end
+                    teleport(pos)
+                    task.wait(3)
+                end
+            end
+        end)
+    end
+end)
+
+-- Manual TP Buttons
+for i, pos in ipairs(coords) do
+    createButton("Manual TP Checkpoint "..i, function()
+        teleport(pos)
+    end)
+end
+
+-- Website Button (Copy Text)
+createButton("WEBSITE (COPY LINK)", function()
+    setclipboard("https://rizz-script-roblox.blogspot.com/") -- Ganti dengan link aslimu
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "RizzScript",
+        Text = "Link berhasil disalin!",
+        Duration = 3
+    })
+end)
+
+-- Minimize & Close logic
+CloseBtn.Parent = MainFrame
+CloseBtn.Position = UDim2.new(1, -25, 0, 5)
+CloseBtn.Size = UDim2.new(0, 20, 0, 20)
+CloseBtn.Text = "X"
+CloseBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+MinBtn.Parent = MainFrame
+MinBtn.Position = UDim2.new(1, -50, 0, 5)
+MinBtn.Size = UDim2.new(0, 20, 0, 20)
+MinBtn.Text = "-"
+MinBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+
+local minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        MainFrame:TweenSize(UDim2.new(0, 300, 0, 40), "Out", "Quad", 0.3, true)
+        Container.Visible = false
+    else
+        MainFrame:TweenSize(UDim2.new(0, 300, 0, 350), "Out", "Quad", 0.3, true)
+        Container.Visible = true
+    end
+end)
